@@ -13,9 +13,11 @@ sincronizada automáticamente desde
 > **Estado del repositorio:** en construcción. Listo: la capa de plataforma
 > (rutas de Windows, "reducir movimiento"), el lado receptor de la
 > sincronización, y el empaquetado (spec de PyInstaller, script de Inno
-> Setup, build de ffmpeg fijada y verificada — ver [`packaging/`](packaging/)).
-> Pendiente: construir y probar el instalador en una Windows real
-> (PyInstaller e Inno Setup no corren desde Linux).
+> Setup, build de ffmpeg fijada y verificada — ver [`packaging/`](packaging/)),
+> incluido un workflow que construye el instalador en CI
+> ([`build-installer.yml`](.github/workflows/build-installer.yml)).
+> Pendiente: lanzar ese build y probar el instalador resultante en una
+> Windows limpia.
 
 ## Cómo funciona
 

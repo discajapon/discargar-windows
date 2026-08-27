@@ -32,7 +32,7 @@ $py = Join-Path $venv "Scripts\python.exe"
 & $py -m pip install pyinstaller
 
 Write-Host "== 2/4  ffmpeg ==" -ForegroundColor Cyan
-& $py -c "import sys" ; & powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "fetch-ffmpeg.ps1")
+& powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "fetch-ffmpeg.ps1")
 
 Write-Host "== 3/4  PyInstaller ==" -ForegroundColor Cyan
 if (Test-Path (Join-Path $RepoRoot "build")) { Remove-Item -Recurse -Force (Join-Path $RepoRoot "build") }

@@ -3,6 +3,14 @@
 Todo esto **se ejecuta en Windows x64**. PyInstaller no hace cross-compile
 desde Linux e Inno Setup es nativo de Windows.
 
+## Sin máquina Windows: construir en CI
+
+`.github/workflows/build-installer.yml` corre estos mismos pasos en un
+runner `windows-latest` de GitHub y sube el instalador como artefacto.
+Dispáralo desde **Actions > "Construir instalador de Windows" > Run
+workflow**, o empujando un tag `vX.Y.Z` (que además lo adjunta a una
+Release). El resto de este documento es para builds locales.
+
 ## Requisitos en la máquina de build
 
 - Python 3.11 o más nuevo, de **64 bits**, en el `PATH`.

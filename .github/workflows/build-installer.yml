@@ -1,0 +1,54 @@
+name: Construir instalador de Windows
+
+# Construye discargar en un runner windows-latest de GitHub y sube el
+# instalador como artefacto. Así no hace falta una máquina Windows local.
+#
+# - Manualmente: pestaña Actions > "Construir instalador de Windows" > Run.
+# - Al empujar un tag vX.Y.Z: además adjunta el .exe a una Release.
+#
+# Hace exactamente lo mismo que packaging\build.ps1 en local: venv ->
+# fetch-ffmpeg (con verificación de SHA-256) -> PyInstaller -> Inno Setup.
+
+on:
+  workflow_dispatch: {}
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write   # para adjuntar el instalador a la Release en tags
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Construir (venv + ffmpeg + PyInstaller + Inno Setup)
+        run: powershell -ExecutionPolicy Bypass -File packaging\build.ps1
+
+      - name: Comprobar que salió el instalador
+        run: |
+          if (-not (Test-Path "installer\Output\discargar-*-setup.exe")) {
+            throw "No se generó el instalador."
+          }
+          Get-ChildItem "installer\Output" | Format-Table Name, Length -AutoSize
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: discargar-windows-installer
+          path: installer/Output/discargar-*-setup.exe
+          if-no-files-found: error
+
+      - name: Adjuntar a la Release (solo en tags vX.Y.Z)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer/Output/discargar-*-setup.exe
