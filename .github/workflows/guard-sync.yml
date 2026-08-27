@@ -1,0 +1,52 @@
+name: Guard - la sincronización no pisa lo específico de Windows
+
+# El lado emisor vive en discargar-linux (.github/workflows/sync-windows.yml):
+# copia src/discargar/engine/ y src/discargar/ui/ (menos ui/motion.py) y abre
+# un pull request aquí desde una rama sync/from-linux-*.
+#
+# Este workflow es el lado receptor: comprueba que ese PR SOLO toca la lógica
+# común. Si un sync mal configurado tocara paths.py, motion.py, el instalador,
+# el empaquetado de ffmpeg, etc., el PR se marca en rojo antes de fusionarse.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    # Solo aplica a los PR automáticos de sincronización.
+    if: startsWith(github.head_ref, 'sync/from-linux-')
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Comprobar que solo cambia la lógica común
+        run: |
+          set -euo pipefail
+          base="origin/${{ github.base_ref }}"
+          git fetch origin "${{ github.base_ref }}" --depth=1
+
+          # Todo lo que un PR de sync puede tocar legítimamente:
+          allowed_re='^src/discargar/(engine/|ui/)'
+          # ...menos este archivo, que es específico de plataforma:
+          forbidden_exact='src/discargar/ui/motion.py'
+
+          bad=0
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            if [ "$file" = "$forbidden_exact" ] || ! [[ "$file" =~ $allowed_re ]]; then
+              echo "::error file=$file::La sincronización no debe modificar '$file' (fuera de src/discargar/engine|ui)."
+              bad=1
+            fi
+          done < <(git diff --name-only "$base"...HEAD)
+
+          if [ "$bad" -ne 0 ]; then
+            echo "El PR de sincronización toca archivos que son responsabilidad exclusiva de este repo."
+            exit 1
+          fi
+          echo "OK: el PR solo cambia lógica común."

@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.claude/
+
+# PyInstaller
+*.spec.bak
+
+# Salida del instalador de Inno Setup
+installer/Output/
+
+# Binarios de terceros que NO se versionan: se descargan siguiendo
+# vendor/ffmpeg/README.md (ffmpeg se empaqueta, pero su binario no vive
+# en git). yt-dlp y deno los gestiona la propia app en tiempo de ejecución.
+vendor/ffmpeg/bin/

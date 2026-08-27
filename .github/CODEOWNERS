@@ -1,0 +1,15 @@
+# Archivos que son responsabilidad EXCLUSIVA de este repositorio y que la
+# sincronización desde discargar-linux nunca debe tocar. Ver README,
+# sección "Sincronización con discargar-linux", y el workflow
+# .github/workflows/guard-sync.yml, que rechaza un PR de sync que los toque.
+
+/src/discargar/paths.py        @discajapon
+/src/discargar/ui/motion.py    @discajapon
+/src/discargar/licenses/       @discajapon
+/pyproject.toml                @discajapon
+/README.md                     @discajapon
+/LICENSE                       @discajapon
+/.github/                      @discajapon
+/packaging/                    @discajapon
+/installer/                    @discajapon
+/vendor/                       @discajapon
