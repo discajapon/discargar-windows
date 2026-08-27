@@ -10,10 +10,12 @@ sincronizada automáticamente desde
 [discargar-linux](https://github.com/discajapon/discargar-linux); ver
 [Sincronización con discargar-linux](#sincronización-con-discargar-linux).
 
-> **Estado del repositorio:** en construcción. Ya está la capa de plataforma
-> (rutas de Windows, detección de "reducir movimiento") y el lado receptor
-> de la sincronización. Pendiente: empaquetado con PyInstaller, instalador
-> de Inno Setup y la build de ffmpeg. Las secciones afectadas lo indican.
+> **Estado del repositorio:** en construcción. Listo: la capa de plataforma
+> (rutas de Windows, "reducir movimiento"), el lado receptor de la
+> sincronización, y el empaquetado (spec de PyInstaller, script de Inno
+> Setup, build de ffmpeg fijada y verificada — ver [`packaging/`](packaging/)).
+> Pendiente: construir y probar el instalador en una Windows real
+> (PyInstaller e Inno Setup no corren desde Linux).
 
 ## Cómo funciona
 
@@ -33,8 +35,9 @@ Ver [ffmpeg empaquetado](#ffmpeg-empaquetado).
 
 ## Instalación
 
-> Pendiente: el instalador (`Discargar-<versión>-setup.exe`) todavía no se
-> publica. Esta sección describe cómo será y qué verás al ejecutarlo.
+> Pendiente: el instalador (`discargar-<versión>-setup.exe`) todavía no se
+> publica (falta construirlo en Windows; ver [`packaging/README.md`](packaging/README.md)).
+> Esta sección describe qué verás al ejecutarlo.
 
 - Instalación **por usuario**, sin privilegios de administrador: no aparece
   el aviso de Control de cuentas de usuario (UAC).
@@ -75,8 +78,9 @@ discargar sigue las convenciones de Windows y no toca nada del sistema:
 | Contenido | Ubicación |
 |---|---|
 | Tema editable (`theme.toml`) | `%APPDATA%\discargar\` |
-| Copia privada de yt-dlp, deno y ffmpeg | `%LOCALAPPDATA%\discargar\engine\` |
+| Copia privada de yt-dlp y deno (se descargan al primer uso) | `%LOCALAPPDATA%\discargar\engine\` |
 | Logs con el detalle técnico | `%LOCALAPPDATA%\discargar\logs\` |
+| ffmpeg (va en el instalador, no se descarga) | `<carpeta de instalación>\ffmpeg\` |
 | Descargas | tu carpeta de **Descargas**, consultada a Windows
   (`SHGetKnownFolderPath`), respetando que la hayas movido de sitio |
 
@@ -103,18 +107,30 @@ Ahí mismo se elige el canal de actualización del motor
 
 ## ffmpeg empaquetado
 
-> Pendiente de completar en la fase de empaquetado. El procedimiento y la
-> tabla de datos a rellenar están en
-> [`vendor/ffmpeg/README.md`](vendor/ffmpeg/README.md).
+El instalador incluye una build de ffmpeg (en Windows no hay un gestor de
+paquetes del sistema del que obtenerla de forma fiable):
 
-La build de ffmpeg que se incluya activa componentes bajo **GPL**. Por eso:
+| | |
+|---|---|
+| Build | [yt-dlp/FFmpeg-Builds](https://github.com/yt-dlp/FFmpeg-Builds), release `autobuild-2026-08-26-14-58` |
+| Asset | `ffmpeg-N-126277-ga8c7afa7d7-win64-gpl-shared.zip` (SHA-256 `df22161a…f848f2`) |
+| Versión de ffmpeg | `N-126277-ga8c7afa7d7` (rama master, commit `a8c7afa7d7`) |
 
-- `LICENSE` (GPL-3.0-or-later) cubre discargar; el código fuente
-  correspondiente a la versión exacta de ffmpeg empaquetada se enlaza desde
-  `vendor/ffmpeg/README.md` y desde la pantalla de ajustes de la app.
-- Los créditos a yt-dlp, ffmpeg y deno son visibles en **Ajustes >
-  Licencias y créditos** dentro de la app. Con ffmpeg empaquetado, ese
-  crédito es obligatorio.
+Esa build **activa componentes bajo GPL** (su `LICENSE.txt` es GPL-3.0). Por
+eso:
+
+- `LICENSE` (GPL-3.0-or-later) cubre discargar; el **código fuente
+  correspondiente a esa versión exacta** de ffmpeg —y las recetas de
+  compilación— se enlazan en
+  [`vendor/ffmpeg/README.md`](vendor/ffmpeg/README.md) y el texto de licencia
+  verbatim está en `src/discargar/licenses/ffmpeg-build-LICENSE.txt`,
+  accesible desde **Ajustes > Licencias y créditos** en la app.
+- Los créditos a yt-dlp, ffmpeg y deno son visibles en esa misma pantalla.
+  Con ffmpeg empaquetado, el crédito a ffmpeg es obligatorio.
+
+Los binarios no se versionan en git: `packaging\fetch-ffmpeg.ps1` los
+descarga y verifica el SHA-256 antes de construir el instalador. Para
+actualizar ffmpeg, ver `vendor/ffmpeg/README.md`.
 
 ## Uso responsable
 

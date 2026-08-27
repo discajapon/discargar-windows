@@ -1,55 +1,63 @@
 # ffmpeg empaquetado
 
-En Linux se usa el `ffmpeg` del sistema. En Windows no hay ninguna garantía
-de que exista, así que el instalador incluye una build propia. El binario
-**no se versiona en git** (`.gitignore` excluye `vendor/ffmpeg/bin/`): se
-descarga aquí siguiendo estos pasos y el instalador lo recoge.
+En Linux se usa el `ffmpeg` del sistema. En Windows no hay garantía de que
+exista, así que el instalador incluye una build propia. Los binarios **no se
+versionan en git** (`.gitignore` excluye `vendor/ffmpeg/bin/`): se obtienen
+con `packaging\fetch-ffmpeg.ps1`, que descarga, **verifica el SHA-256** y
+coloca los archivos en `vendor/ffmpeg/bin/`. El instalador de Inno Setup los
+copia a `{app}\ffmpeg\`, donde `paths.bundled_ffmpeg_dir()` los localiza.
 
-> Estado: **pendiente de completar en la fase de empaquetado.** Este archivo
-> fija el procedimiento; los datos concretos (build, versión, URL, checksum)
-> se rellenan al implementarla, verificándolos en la fuente oficial en ese
-> momento — no se copian de memoria ni se inventan.
-
-## Qué build usar
-
-Requisitos, por orden de importancia:
-
-1. **Código fuente publicado y accesible** para la versión exacta que se
-   empaquete. La build activa componentes GPL de ffmpeg, así que la
-   distribución obliga a acompañar (u ofrecer) ese código — ver `LICENSE` y
-   la sección de licencias de este README raíz.
-2. Build de 64 bits (x64). Otras arquitecturas quedan fuera de alcance.
-3. Preferible una de las builds mantenidas pensando en yt-dlp, para
-   compatibilidad de flags y post-procesado.
-
-Candidatas a revisar en el momento de implementar (verificar en su web/repo
-oficial, no asumir nada de aquí):
-
-- Las builds enlazadas desde la documentación oficial de yt-dlp
-  (`yt-dlp/FFmpeg-Builds`).
-- Las builds "release essentials/full" de gyan.dev enlazadas desde
-  <https://ffmpeg.org/download.html>.
-
-## Qué anotar aquí al empaquetar
-
-Rellenar esta tabla con datos reales:
+## Build fijada
 
 | Campo | Valor |
 |---|---|
-| Proyecto de la build | _(p. ej. yt-dlp/FFmpeg-Builds)_ |
-| Versión de ffmpeg | _(salida de `ffmpeg -version`)_ |
-| Nombre del asset | _(nombre exacto del zip)_ |
-| URL de descarga | _(enlace directo verificado)_ |
-| SHA-256 del asset | _(checksum publicado y comprobado)_ |
-| Código fuente correspondiente | _(URL al tarball/branch de esa versión)_ |
-| Fecha de obtención | _(AAAA-MM-DD)_ |
+| Proyecto de la build | [yt-dlp/FFmpeg-Builds](https://github.com/yt-dlp/FFmpeg-Builds) (las builds que mantiene el proyecto yt-dlp) |
+| Release | [`autobuild-2026-08-26-14-58`](https://github.com/yt-dlp/FFmpeg-Builds/releases/tag/autobuild-2026-08-26-14-58) |
+| Asset | `ffmpeg-N-126277-ga8c7afa7d7-win64-gpl-shared.zip` |
+| SHA-256 del asset | `df22161a61472b59e58c8cc2baacab0be3158ed9401dd93de27e304402f848f2` |
+| Versión de ffmpeg | `N-126277-ga8c7afa7d7` (snapshot de la rama master, commit `a8c7afa7d7`) |
+| Variante | `win64` · `gpl` · `shared` (ejecutables pequeños + DLLs comunes; total ~160 MB frente a ~290 MB de la estática) |
+| Componentes GPL | Sí. El `LICENSE.txt` de la build es **GPL-3.0** (activa `--enable-gpl --enable-version3`) |
+| Fecha de obtención | 2026-08-26 |
 
-## Colocación
+Checksums verificados también de los ejecutables extraídos (referencia, por
+si hace falta comprobarlos tras extraer):
 
-Descomprimir y dejar `ffmpeg.exe` y `ffprobe.exe` en:
+| Archivo | SHA-256 |
+|---|---|
+| `bin/ffmpeg.exe` | `e84dc5aaa5e7a4f9b7edab011e548fe488a60820c1eeda24fe8525fb135127ef` |
+| `bin/ffprobe.exe` | `16de177278c4b476e711b2ff20c90d45118f38928e551404b1f4b2a04e871c5a` |
 
-    vendor/ffmpeg/bin/
+Se empaquetan `ffmpeg.exe`, `ffprobe.exe` y sus DLLs. Se descarta
+`ffplay.exe` (reproductor con GUI que discargar no usa).
 
-`discargar.paths.bundled_ffmpeg_dir()` los busca ahí en ejecución desde el
-código fuente, y en `<carpeta del .exe>\ffmpeg\` cuando corre empaquetado
-con PyInstaller. El instalador de Inno Setup copia ese `bin/` a esa carpeta.
+## Código fuente correspondiente (obligación de la GPL)
+
+La build enlaza componentes GPL, así que hay que poder acompañar el código
+fuente de **esa versión exacta**:
+
+- **ffmpeg** en el commit `a8c7afa7d7`:
+  <https://github.com/FFmpeg/FFmpeg/tree/a8c7afa7d7>
+  (o `git clone https://github.com/FFmpeg/FFmpeg && git checkout a8c7afa7d7`).
+  El repo oficial también está en <https://git.ffmpeg.org/ffmpeg.git>.
+- **Recetas de compilación** (flags, dependencias, versión de cada
+  biblioteca) usadas para producir este binario, fijadas en el mismo tag de
+  la release:
+  <https://github.com/yt-dlp/FFmpeg-Builds/tree/autobuild-2026-08-26-14-58>
+
+El texto de licencia verbatim de la build está en
+[`src/discargar/licenses/ffmpeg-build-LICENSE.txt`](../../src/discargar/licenses/ffmpeg-build-LICENSE.txt)
+y es accesible desde **Ajustes > Licencias y créditos** en la propia app.
+
+## Actualizar ffmpeg más adelante
+
+1. Elige una release nueva en yt-dlp/FFmpeg-Builds (preferir un tag
+   `autobuild-AAAA-MM-DD-HH-MM`, **no** el tag rodante `latest`, para poder
+   fijar un checksum estable).
+2. Coge el SHA-256 del asset `...-win64-gpl-shared.zip` de su
+   `checksums.sha256`.
+3. Actualiza `$Tag`, `$Zip`, `$Sha256` e `$InnerDir` en
+   `packaging\fetch-ffmpeg.ps1`, y esta tabla.
+4. Sustituye `ffmpeg-build-LICENSE.txt` por el `LICENSE.txt` de la nueva
+   build (verbatim) si cambió.
+5. Actualiza la sección de ffmpeg del README raíz.

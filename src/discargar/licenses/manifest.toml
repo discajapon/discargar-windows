@@ -1,0 +1,33 @@
+# Terceros que se muestran en Ajustes > Licencias y créditos (Windows).
+# Este archivo NO se sincroniza con el repo de Linux: cada plataforma
+# declara los suyos. En Windows ffmpeg va empaquetado en el instalador, así
+# que su crédito es obligatorio. El campo `file` debe existir en este mismo
+# directorio.
+
+[[entries]]
+name = "discargar"
+spdx = "GPL-3.0-or-later"
+file = "discargar-GPL-3.0-or-later.txt"
+
+[[entries]]
+name = "PySide6 / Qt"
+spdx = "LGPL-3.0"
+file = "PySide6-Qt-LGPL-3.0.txt"
+
+[[entries]]
+name = "yt-dlp"
+spdx = "Unlicense"
+file = "yt-dlp-UNLICENSE.txt"
+
+[[entries]]
+name = "deno"
+spdx = "MIT"
+file = "deno-MIT.txt"
+
+[[entries]]
+# Build yt-dlp/FFmpeg-Builds autobuild-2026-08-26-14-58, ffmpeg
+# N-126277-ga8c7afa7d7. Código fuente y recetas de compilación en
+# vendor/ffmpeg/README.md.
+name = "ffmpeg (build GPL empaquetada)"
+spdx = "GPL-3.0"
+file = "ffmpeg-build-LICENSE.txt"
