@@ -21,7 +21,7 @@ sincronizada automáticamente desde
 
 ## Cómo funciona
 
-El motor de descarga es [yt-dlp](https://github.com/yt-dlp/yt-dlp).
+El motor de descarga es [yt-dlp](https://github.com/yt-dlp/yt-dlp)
 discargar gestiona su propia copia privada en tu directorio de datos de
 usuario (no usa ni modifica ningún yt-dlp que tuvieras en el sistema), la
 mantiene actualizada sola, y la invoca para descargar siempre a la mejor
