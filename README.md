@@ -190,4 +190,5 @@ GPL-3.0-or-later. Ver [LICENSE](LICENSE). Créditos y licencias de terceros
 (PySide6/Qt, yt-dlp, deno, ffmpeg) accesibles desde los ajustes de la
 propia app y en [`src/discargar/licenses/`](src/discargar/licenses/).
 discajapon.com
+.
 
